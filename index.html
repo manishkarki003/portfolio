@@ -31,7 +31,6 @@
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
   <link rel="stylesheet" href="css/styles.css">
   <script defer src="js/script.js"></script>
   <script type="importmap">
@@ -167,7 +166,7 @@
 
       <div class="project-list">
 
-        <article class="client-group reveal">
+        <article class="client-group reveal" id="project-mk-garments">
           <div class="client-group-head">
             <p class="case-eyebrow">Client project &middot; Pokhara, Nepal</p>
             <h3>MK Garments Co.</h3>
@@ -220,7 +219,7 @@
           </div>
         </article>
 
-        <article class="client-group reveal">
+        <article class="client-group reveal" id="project-godar-engineering">
           <div class="client-group-head">
             <p class="case-eyebrow">Client project &middot; Pokhara, Nepal</p>
             <h3>Godar Engineering Pvt. Ltd.</h3>
@@ -280,7 +279,7 @@
             <p class="case-sub">Boiler manufacturing &amp; industrial valves - Pokhara, Nepal</p>
           </div>
 
-          <div class="case-study featured">
+          <div class="case-study featured" id="project-valves-nepal">
             <div class="case-media">
               <img src="assets/images/projects/valves-nepal/home.png" alt="Valves Nepal website homepage" width="1600"
                 height="900" loading="lazy" decoding="async">
@@ -329,7 +328,7 @@
             </div>
           </div>
 
-          <div class="case-study featured">
+          <div class="case-study featured" id="project-boilers-nepal">
             <div class="case-media">
               <img src="assets/images/projects/boilers-nepal/home.png"
                 alt="ME Engineering / Boilers Nepal website homepage" width="1600" height="900" loading="lazy"
@@ -394,7 +393,7 @@
 
       <div class="project-list">
 
-        <article class="case-study featured reveal">
+        <article class="case-study featured reveal" id="project-ridenest">
           <div class="case-media">
             <img src="assets/images/projects/ridenest/home.png" alt="RideNest vehicle rental marketplace homepage"
               width="1600" height="900" loading="lazy" decoding="async">
@@ -473,68 +472,89 @@
       </div>
     </section>
 
-    <section id="skills" class="section">
+    <section id="skills" class="section" aria-labelledby="skills-title">
       <p class="section-eyebrow">what I work with</p>
-      <h2>Tools I reach for when building your project.</h2>
+      <h2 id="skills-title">Tools I reach for when building your project.</h2>
 
-      <div class="skills-grid">
-        <article class="skill-card">
-          <i class="devicon-django-plain colored skill-icon" aria-hidden="true"></i>
-          <h3>Django</h3>
-          <p>Backend systems, admin panels, and business logic</p>
-        </article>
+      <ul class="stack-grid" role="list">
+        <li class="stack-group">
+          <h3>Business websites</h3>
+          <p class="stack-benefit">A clear, fast site that shows what your company does and makes it easy for customers to
+            get in touch.</p>
+          <ul class="tech-tags" role="list">
+            <li>HTML</li>
+            <li>CSS</li>
+            <li>JavaScript</li>
+            <li>Next.js</li>
+            <li>Tailwind CSS</li>
+            <li>Eleventy</li>
+            <li>Nunjucks</li>
+            <li>Google Maps embeds</li>
+          </ul>
+          <p class="stack-used">Used in:
+            <a href="#project-godar-engineering">Godar Engineering</a>,
+            <a href="#project-valves-nepal">Valves Nepal</a>,
+            <a href="#project-boilers-nepal">Boilers Nepal</a>
+          </p>
+        </li>
 
-        <article class="skill-card">
-          <i class="devicon-python-plain colored skill-icon" aria-hidden="true"></i>
-          <h3>Python</h3>
-          <p>Application logic and backend tooling</p>
-        </article>
+        <li class="stack-group">
+          <h3>Web apps &amp; APIs</h3>
+          <p class="stack-benefit">Custom features built around how your business already works, from product catalogues
+            to bookings and enquiries.</p>
+          <ul class="tech-tags" role="list">
+            <li>Python</li>
+            <li>Django</li>
+            <li>Django REST Framework</li>
+            <li>React</li>
+            <li>TypeScript</li>
+            <li>Vite</li>
+            <li>PostgreSQL</li>
+            <li>Supabase</li>
+            <li>Resend</li>
+            <li>WhatsApp ordering links</li>
+          </ul>
+          <p class="stack-used">Used in:
+            <a href="#project-mk-garments">MK Garments Co.</a>,
+            <a href="#project-ridenest">RideNest</a>
+          </p>
+        </li>
 
-        <article class="skill-card">
-          <i class="devicon-postgresql-plain colored skill-icon" aria-hidden="true"></i>
-          <h3>PostgreSQL</h3>
-          <p>Production databases and data-driven applications</p>
-        </article>
+        <li class="stack-group">
+          <h3>Content you can manage</h3>
+          <p class="stack-benefit">Update your products, prices and company details yourself, without waiting on a
+            developer.</p>
+          <ul class="tech-tags" role="list">
+            <li>Django Admin</li>
+            <li>Cloudinary</li>
+          </ul>
+          <p class="stack-used">Used in:
+            <a href="#project-mk-garments">MK Garments Co.</a>,
+            <a href="#project-boilers-nepal">Boilers Nepal</a>
+          </p>
+        </li>
 
-        <article class="skill-card">
-          <i class="devicon-javascript-plain colored skill-icon" aria-hidden="true"></i>
-          <h3>JavaScript</h3>
-          <p>Client-side interactivity and web functionality</p>
-        </article>
-
-        <article class="skill-card">
-          <i class="devicon-typescript-plain colored skill-icon" aria-hidden="true"></i>
-          <h3>TypeScript</h3>
-          <p>Type-safe frontend development</p>
-        </article>
-
-        <article class="skill-card">
-          <i class="devicon-react-original colored skill-icon" aria-hidden="true"></i>
-          <h3>React</h3>
-          <p>Component-driven frontend interfaces</p>
-        </article>
-
-        <article class="skill-card">
-          <i class="devicon-nextjs-original colored skill-icon skill-icon-invert" aria-hidden="true"></i>
-          <h3>Next.js</h3>
-          <p>Fast, SEO-friendly React applications</p>
-        </article>
-
-        <article class="skill-card">
-          <i class="devicon-tailwindcss-plain colored skill-icon" aria-hidden="true"></i>
-          <h3>Tailwind CSS</h3>
-          <p>Utility-first modern styling</p>
-        </article>
-
-        <article class="skill-card">
-          <div class="skill-icons" aria-hidden="true">
-            <i class="devicon-html5-plain colored"></i>
-            <i class="devicon-css3-plain colored"></i>
-          </div>
-          <h3>HTML5 / CSS3</h3>
-          <p>Semantic markup and custom UI development</p>
-        </article>
-      </div>
+        <li class="stack-group">
+          <h3>Hosting, speed &amp; SEO</h3>
+          <p class="stack-benefit">Your site goes live on reliable hosting, loads quickly on phones and is set up so Google
+            can find it.</p>
+          <ul class="tech-tags" role="list">
+            <li>Vercel</li>
+            <li>Render</li>
+            <li>Git</li>
+            <li>GitHub</li>
+            <li>Lighthouse</li>
+            <li>Google Search Console</li>
+            <li>Mobile-first design</li>
+          </ul>
+          <p class="stack-used">Used in:
+            <a href="#project-mk-garments">MK Garments Co.</a>,
+            <a href="#project-godar-engineering">Godar Engineering</a>,
+            <a href="#project-valves-nepal">Valves Nepal</a>,
+            <a href="#project-ridenest">RideNest</a>
+          </p>
+        </li>
+      </ul>
     </section>
 
     <section id="about" class="section dark">

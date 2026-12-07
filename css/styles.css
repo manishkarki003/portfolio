@@ -68,11 +68,8 @@ html {
   clip-path: inset(0 0 0% 0);
 }
 
-/* Card-type reveals (services/skills/case studies) get a border-draw
-   accent on top of the fade, so they read as "assembling" rather than
-   just appearing */
-.service-card.reveal,
-.skill-card.reveal,
+/* Case-study reveals get a border-draw accent on top of the fade, so
+   they read as "assembling" rather than just appearing */
 .case-study.reveal {
   border-color: transparent;
   transition:
@@ -82,8 +79,6 @@ html {
     border-color 0.6s ease 0.2s;
 }
 
-.service-card.reveal.in-view,
-.skill-card.reveal.in-view,
 .case-study.reveal.in-view {
   border-color: var(--surface-line);
 }
@@ -463,8 +458,7 @@ main {
   gap: 20px;
 }
 
-.service-card,
-.skill-card {
+.service-card {
   background: var(--surface);
   border: 1px solid var(--surface-line);
   border-radius: 8px;
@@ -472,8 +466,7 @@ main {
   transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
 }
 
-.service-card:hover,
-.skill-card:hover {
+.service-card:hover {
   border-color: var(--accent-dim);
   transform: translateY(-4px);
   box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.5);
@@ -555,51 +548,69 @@ main {
   font-size: 0.86rem;
 }
 
-/* Skills */
-.skills-grid {
+/* Skills — grouped by what the client gets */
+.stack-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
-.skill-card {
-  text-align: center;
-}
-
-.skill-icon {
-  display: block;
-  font-size: 2.5rem;
-  margin-bottom: 16px;
-}
-
-/* Paired-icon variant (HTML5 + CSS3 in one card) — same footprint as
-   .skill-icon so the card grid stays visually even. */
-.skill-icons {
+.stack-group {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 16px;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
+  border-radius: 8px;
+  padding: 30px 26px;
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.skill-icons i {
-  font-size: 2.1rem;
+/* Border change only: the card itself isn't clickable, so no lift */
+.stack-group:hover {
+  border-color: var(--accent-dim);
 }
 
-/* Next.js's Devicon glyph is solid black with no built-in light variant,
-   so it's invisible on our dark cards without inverting it. */
-.skill-icon-invert {
-  filter: invert(1) brightness(1.8);
+.stack-group h3 {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
 }
 
-.skill-card h3 {
-  font-size: 1rem;
-  margin-bottom: 8px;
-}
-
-.skill-card p {
+.stack-benefit {
   color: var(--text-dim);
-  font-size: 0.86rem;
+  font-size: 0.92rem;
+  margin-bottom: 20px;
+}
+
+/* "Used in" sits at the bottom so it lines up across a row */
+.stack-used {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--surface-line);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.stack-group .tech-tags {
+  margin-bottom: 20px;
+}
+
+.stack-used a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.stack-used a:hover {
+  color: var(--text);
+}
+
+/* Project cards targeted by "Used in" links: keep the heading clear of
+   the fixed navbar after the jump */
+[id^="project-"] {
+  scroll-margin-top: 96px;
 }
 
 /* Projects / Case study */
@@ -989,10 +1000,6 @@ main {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .skills-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .feature-list {
     grid-template-columns: 1fr;
   }
@@ -1014,7 +1021,7 @@ main {
     padding: 5px 10px;
   }
 
-  .skills-grid {
+  .stack-grid {
     grid-template-columns: 1fr;
   }
 }
