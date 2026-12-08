@@ -589,12 +589,12 @@
       <form class="contact-form reveal" id="contact-form">
         <div class="form-row">
           <label for="name">Name</label>
-          <input type="text" id="name" name="name" required>
+          <input type="text" id="name" name="name" autocomplete="name" required>
         </div>
 
         <div class="form-row">
           <label for="email">Email</label>
-          <input type="email" id="email" name="email" required>
+          <input type="email" id="email" name="email" autocomplete="email" required>
         </div>
 
         <div class="form-row">
@@ -606,7 +606,7 @@
           Send project details
         </button>
 
-        <p id="form-message"></p>
+        <p id="form-message" role="status" aria-live="polite"></p>
       </form>
 
       <div class="contact-alt">

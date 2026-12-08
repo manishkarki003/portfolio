@@ -941,7 +941,6 @@ main {
 
 .form-row input:focus,
 .form-row textarea:focus {
-  outline: none;
   border-color: var(--accent);
 }
 
