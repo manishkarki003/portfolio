@@ -336,7 +336,6 @@ main {
   aspect-ratio: 823 / 987;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid var(--surface-line);
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
   position: relative;
 }
