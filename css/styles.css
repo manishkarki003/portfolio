@@ -330,58 +330,96 @@ main {
   box-shadow: 0 10px 24px -12px rgba(16, 185, 129, 0.3);
 }
 
-/* Hero photo */
-.hero-photo-wrap {
-  position: relative;
-  justify-self: center;
+/* ============================================
+     Hero brand panel (replaces the hero photo)
+     At rest the panel renders identically to the approved reference
+     (assets/brand/mk-hero-site.png). Only the construction lines animate,
+     on one 12s cycle. Fades use stroke-opacity (not opacity) and dash
+     patterns exist only inside keyframes, so nothing about the resting
+     render changes.
+     ============================================ */
+.hero-brand-wrap {
+  justify-self: end;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
 }
 
-.hero-photo {
-  width: min(300px, 100%);
-  aspect-ratio: 823 / 987;
-  border-radius: 10px;
+.hero-brand {
+  width: min(420px, 100%);
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  border: 1px solid var(--surface-line);
+  border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
-  position: relative;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7);
 }
 
-.hero-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(11, 17, 32, 0) 60%, rgba(11, 17, 32, 0.55) 100%);
-}
-
-.hero-photo img {
+.mk-panel {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
-.photo-tag {
-  position: absolute;
-  bottom: -16px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--surface-2);
-  border: 1px solid var(--surface-line);
-  border-radius: 999px;
-  padding: 7px 16px;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--text-dim);
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 7px;
+/* Diagonal construction lines: fade out, then redraw along their path.
+   Draw order follows how the letters are written:
+   M left diagonal → M right diagonal → K arm → K leg.
+   The second edge of each pair trails by 0.35s. */
+.mk-d {
+  animation: mk-redraw 12s ease-in-out infinite;
 }
 
-.dot-live {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+.mk-d3-1 { animation-delay: 0s; }
+.mk-d3-2 { animation-delay: 0.35s; }
+.mk-d1-1 { animation-delay: 3s; }
+.mk-d1-2 { animation-delay: 3.35s; }
+.mk-d2-1 { animation-delay: 6s; }
+.mk-d2-2 { animation-delay: 6.35s; }
+.mk-d4-1 { animation-delay: 9s; }
+.mk-d4-2 { animation-delay: 9.35s; }
+
+@keyframes mk-redraw {
+  0%   { stroke-dasharray: 1 1; stroke-dashoffset: 0; stroke-opacity: 0.08; }
+  6%   { stroke-dasharray: 1 1; stroke-dashoffset: 0; stroke-opacity: 0; }
+  7%   { stroke-dasharray: 1 1; stroke-dashoffset: var(--draw-from); stroke-opacity: 0; }
+  8%   { stroke-dasharray: 1 1; stroke-dashoffset: var(--draw-from); stroke-opacity: 0.08; }
+  30%  { stroke-dasharray: 1 1; stroke-dashoffset: var(--draw-to); stroke-opacity: 0.08; }
+  100% { stroke-dasharray: 1 1; stroke-dashoffset: var(--draw-to); stroke-opacity: 0.08; }
+}
+
+/* Tracers: a faint short segment travelling along one edge.
+   Invisible at rest; each runs on a pair that is not redrawing. */
+.mk-t {
+  stroke-opacity: 0;
+  stroke-dasharray: var(--trace-len) 2;
+  stroke-dashoffset: var(--trace-from);
+  animation: mk-trace 12s ease-in-out infinite;
+}
+
+.mk-t4 { animation-delay: 1.5s; }
+.mk-t3 { animation-delay: 4.5s; }
+.mk-t1 { animation-delay: 7.5s; }
+.mk-t2 { animation-delay: 10.5s; }
+
+@keyframes mk-trace {
+  0%   { stroke-dashoffset: var(--trace-from); stroke-opacity: 0; }
+  5%   { stroke-opacity: 0.2; }
+  41%  { stroke-opacity: 0.2; }
+  46%  { stroke-dashoffset: var(--trace-to); stroke-opacity: 0; }
+  100% { stroke-dashoffset: var(--trace-to); stroke-opacity: 0; }
+}
+
+/* Paused while the panel is off-screen (js/script.js) */
+.hero-brand.is-paused .mk-d,
+.hero-brand.is-paused .mk-t {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-d,
+  .mk-t {
+    animation: none !important;
+  }
 }
 
 
@@ -1045,13 +1083,13 @@ main {
     grid-template-columns: 1fr;
   }
 
-  .hero-photo-wrap {
+  .hero-brand-wrap {
     order: -1;
+    justify-content: center;
   }
 
-  .hero-photo {
-    width: min(260px, 100%);
-    margin: 0 auto;
+  .hero-brand {
+    width: min(320px, 100%);
   }
 
   .services-grid {

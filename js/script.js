@@ -148,3 +148,15 @@ if (contactForm) {
   window.addEventListener("scroll", toggleCta, { passive: true });
   toggleCta();
 })();
+
+/* Hero brand panel: pause the construction-line animation while off-screen */
+(function () {
+  const panel = document.querySelector(".hero-brand");
+  if (!panel || !("IntersectionObserver" in window)) return;
+
+  const observer = new IntersectionObserver(
+    ([entry]) => panel.classList.toggle("is-paused", !entry.isIntersecting),
+    { threshold: 0 }
+  );
+  observer.observe(panel);
+})();
