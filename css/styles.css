@@ -1286,3 +1286,14 @@ main {
     font-size: 13px;
   }
 }
+
+/* Trust section links: wrap whole links, never split a name */
+.trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.trust-links a {
+  white-space: nowrap;
+}
