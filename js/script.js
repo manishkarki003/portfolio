@@ -1,63 +1,39 @@
 // ==========================================
-// Smooth scrolling for in-page anchors
-// ==========================================
-document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-  anchor.addEventListener("click", function (e) {
-    const target = document.querySelector(this.getAttribute("href"));
-    if (!target) return;
-
-    e.preventDefault();
-    target.scrollIntoView({ behavior: "smooth" });
-
-    const navMenu = document.getElementById("navMenu");
-    const navToggle = document.getElementById("navToggle");
-
-    if (navMenu && navMenu.classList.contains("open")) {
-      navMenu.classList.remove("open");
-      navToggle.classList.remove("open");
-      navToggle.setAttribute("aria-expanded", "false");
-    }
-  });
-});
-
-// ==========================================
 // Mobile Navigation
 // ==========================================
+const header = document.querySelector(".navbar");
 const navToggle = document.getElementById("navToggle");
 const navMenu = document.getElementById("navMenu");
 
-if (navToggle && navMenu) {
-  navToggle.addEventListener("click", () => {
-    const isOpen = navMenu.classList.toggle("open");
+if (header && navToggle && navMenu) {
+  const setNavOpen = (isOpen) => {
+    navMenu.classList.toggle("open", isOpen);
     navToggle.classList.toggle("open", isOpen);
     navToggle.setAttribute("aria-expanded", String(isOpen));
+  };
+
+  const isNavOpen = () => navMenu.classList.contains("open");
+
+  navToggle.addEventListener("click", () => setNavOpen(!isNavOpen()));
+
+  // Close after choosing a section. The scrolling itself is handled by CSS.
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", () => setNavOpen(false));
   });
-}
 
-// ==========================================
-// Scroll Reveal Animation
-// ==========================================
-const revealTargets = document.querySelectorAll(".reveal");
-
-if (revealTargets.length && "IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in-view");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    {
-      threshold: 0.15,
-      rootMargin: "0px 0px -60px 0px",
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isNavOpen()) {
+      setNavOpen(false);
+      navToggle.focus();
     }
-  );
+  });
 
-  revealTargets.forEach((el) => revealObserver.observe(el));
-} else {
-  revealTargets.forEach((el) => el.classList.add("in-view"));
+  // Close when keyboard focus moves past the menu into the page
+  header.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !header.contains(e.relatedTarget)) {
+      setNavOpen(false);
+    }
+  });
 }
 
 // ==========================================
@@ -95,26 +71,34 @@ if (contactForm) {
       const result = await response.json();
 
       if (response.ok) {
-        formMessage.style.color = "#22c55e";
+        formMessage.style.color = "#15703a";
         formMessage.textContent =
           "✅ Thank you! Your message has been sent successfully. I'll get back to you soon.";
 
         contactForm.reset();
       } else {
-        formMessage.style.color = "#ef4444";
+        formMessage.style.color = "#b42318";
         formMessage.textContent =
           result.error || "❌ Failed to send your message.";
       }
     } catch (error) {
       console.error(error);
 
-      formMessage.style.color = "#ef4444";
+      formMessage.style.color = "#b42318";
       formMessage.textContent =
         "❌ Something went wrong. Please try again later.";
     }
 
     submitButton.disabled = false;
     submitButton.textContent = "Send project details";
+
+    // Disabling the button drops keyboard focus, so put it back
+    if (document.activeElement === document.body) {
+      submitButton.focus({ preventScroll: true });
+    }
+
+    // Make sure the result is visible even if the button was at the screen edge
+    formMessage.scrollIntoView({ block: "nearest" });
   });
 }
 
@@ -132,13 +116,12 @@ if (contactForm) {
     const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
     const pastHero = heroBottom < 0;
 
-    let contactVisible = false;
-    if (contact) {
-      const rect = contact.getBoundingClientRect();
-      contactVisible = rect.top < window.innerHeight && rect.bottom > 0;
-    }
+    // Stay hidden from the contact form to the end of the page
+    const reachedContact = contact
+      ? contact.getBoundingClientRect().top < window.innerHeight
+      : false;
 
-    if (pastHero && !contactVisible) {
+    if (pastHero && !reachedContact) {
       cta.classList.add("visible");
     } else {
       cta.classList.remove("visible");
@@ -147,16 +130,4 @@ if (contactForm) {
 
   window.addEventListener("scroll", toggleCta, { passive: true });
   toggleCta();
-})();
-
-/* Hero brand panel: pause the construction-line animation while off-screen */
-(function () {
-  const panel = document.querySelector(".hero-brand");
-  if (!panel || !("IntersectionObserver" in window)) return;
-
-  const observer = new IntersectionObserver(
-    ([entry]) => panel.classList.toggle("is-paused", !entry.isIntersecting),
-    { threshold: 0 }
-  );
-  observer.observe(panel);
 })();
