@@ -663,21 +663,37 @@ textarea {
 /* ============================================
    Contact
    ============================================ */
-.contact-sub {
-  margin: 14px 0 44px;
+/* Intro and direct links on the left, form card on the right */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  grid-template-rows: auto 1fr;
+  gap: 40px clamp(40px, 6vw, 88px);
+}
+
+.contact-head p {
+  max-width: 400px;
+  margin-top: 14px;
   font-size: 1.19rem;
 }
 
-.contact-grid {
-  display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: 48px clamp(40px, 7vw, 104px);
-  align-items: start;
+.contact-form {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
 }
 
-.contact-form {
+.form-pair {
   display: grid;
-  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .form-row {
@@ -710,7 +726,7 @@ textarea {
 }
 
 .form-submit {
-  justify-self: start;
+  align-self: flex-start;
 }
 
 #form-message {
@@ -724,11 +740,12 @@ textarea {
 }
 
 .contact-alt {
-  display: grid;
-  gap: 22px;
+  grid-column: 1;
+  align-self: start;
 }
 
 .contact-alt > p {
+  margin-bottom: 14px;
   color: var(--ink);
   font-weight: 600;
 }
@@ -737,6 +754,12 @@ textarea {
   display: flex;
   align-items: center;
   gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid #cfd8ec;
+}
+
+.contact-link:last-child {
+  border-bottom: 1px solid #cfd8ec;
 }
 
 .contact-link-text {
@@ -946,9 +969,24 @@ textarea {
 
 /* Small tablet: hamburger menu, fewer columns */
 @media (max-width: 860px) {
-  .contact-grid,
+  .contact,
   .own-work {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact {
+    gap: 32px;
+  }
+
+  .contact-head p {
+    max-width: none;
+  }
+
+  .contact-form,
+  .contact-alt {
+    grid-column: 1;
+    grid-row: auto;
+    align-self: auto;
   }
 
   .own-work-text {
@@ -1043,8 +1081,9 @@ textarea {
   }
 
   .hero-mark {
-    justify-self: start;
-    width: 150px;
+    justify-self: center;
+    width: 170px;
+    margin: 8px 0;
   }
 
   .hero-buttons .btn {
@@ -1068,6 +1107,19 @@ textarea {
 
   .services-grid {
     gap: 30px;
+  }
+
+  .contact-form {
+    padding: 24px 20px;
+  }
+
+  .form-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-submit {
+    align-self: stretch;
+    text-align: center;
   }
 
   .own-work-text {
