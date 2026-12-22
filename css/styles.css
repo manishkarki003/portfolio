@@ -425,6 +425,17 @@ textarea {
   transform-origin: top;
 }
 
+/* Project type, shown above each project name */
+.project-label {
+  grid-column: 1 / -1;
+  color: #5f6a83;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .work-card h3 {
   font-size: 1.7rem;
 }
@@ -512,6 +523,11 @@ textarea {
 
 .own-work-text {
   padding: 48px;
+}
+
+.own-work .project-label {
+  margin-bottom: 8px;
+  color: #97a4c3;
 }
 
 .own-work h2 {
