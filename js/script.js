@@ -45,8 +45,9 @@ if (contactForm) {
   const submitButton = contactForm.querySelector(".form-submit");
   const formMessage = document.getElementById("form-message");
 
-  const showMessage = (text, color) => {
-    formMessage.style.color = color;
+  // type is "success" or "error"; the colours are in styles.css
+  const showMessage = (text = "", type = "") => {
+    formMessage.className = type;
     formMessage.textContent = text;
   };
 
@@ -64,10 +65,10 @@ if (contactForm) {
 
     submitButton.disabled = true;
     submitButton.textContent = "Sending...";
-    showMessage("", "");
+    showMessage();
 
     let errorText =
-      "Sorry, your message couldn't be sent. Please try again, or email me at the address below.";
+      "Sorry, your message couldn't be sent. Please try again, or email me directly.";
 
     try {
       const response = await fetch("/api/contact", {
@@ -89,11 +90,11 @@ if (contactForm) {
       contactForm.reset();
       showMessage(
         "Thank you! Your message has been sent. I'll get back to you soon.",
-        "#15703a"
+        "success"
       );
     } catch (error) {
       console.error("Contact form:", error);
-      showMessage(errorText, "#b42318");
+      showMessage(errorText, "error");
     }
 
     submitButton.disabled = false;

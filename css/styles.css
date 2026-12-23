@@ -683,7 +683,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 22px;
-  padding: 36px;
+  padding: 44px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
@@ -708,34 +708,79 @@ textarea {
 .form-row input,
 .form-row textarea {
   width: 100%;
+  height: 60px;
   padding: 14px 16px;
   border: 1px solid #8793ae;
   border-radius: 10px;
   background: #fff;
   color: var(--ink);
   font: inherit;
+}
+
+.form-row textarea {
+  height: 200px;
+  min-height: 120px;
   resize: vertical;
 }
 
 .form-row input:focus,
 .form-row textarea:focus {
   border-color: var(--blue);
-  outline: 2px solid var(--blue);
+  box-shadow: 0 0 0 3px rgba(27, 63, 214, 0.25);
+  /* Only shows in forced-colours mode, where shadows are removed */
+  outline: 2px solid transparent;
   outline-offset: 0;
 }
 
 .form-submit {
-  align-self: flex-start;
+  min-height: 60px;
+  text-align: center;
+}
+
+.form-submit:disabled:hover {
+  background: var(--blue);
 }
 
 #form-message {
+  display: flex;
+  gap: 10px;
   scroll-margin-bottom: 24px;
   font-weight: 600;
+}
+
+#form-message.success,
+#form-message.error {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--ink);
+}
+
+#form-message.success::before {
+  content: "";
+  flex: 0 0 20px;
+  height: 1.6em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231b3fd6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+
+#form-message.error {
+  border-color: #f0b8b2;
+  background: #fef3f2;
+  color: #b42318;
 }
 
 /* Hides the empty gap without hiding the message area from screen readers */
 #form-message:empty {
   margin-top: -22px;
+}
+
+/* Email, GitHub and LinkedIn rows share one height and divider */
+.contact-email,
+.contact-link {
+  min-height: 80px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .contact-email {
@@ -744,7 +789,6 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
-  margin: 28px 0 24px;
   color: #fff;
   font-weight: 600;
 }
@@ -761,8 +805,6 @@ textarea {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .contact-link:last-child {
@@ -788,6 +830,22 @@ textarea {
   text-decoration: underline;
 }
 
+/* One soft shine across the address on hover */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .contact-link:hover .contact-link-text strong {
+    background: linear-gradient(100deg, #fff 40%, #9db2ff 50%, #fff 60%) 100% 0 / 250% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: contact-shimmer 0.9s ease-out both;
+  }
+
+  @keyframes contact-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: 0 0; }
+  }
+}
+
 .contact-icon {
   display: grid;
   place-items: center;
@@ -806,32 +864,46 @@ textarea {
 /* ============================================
    Final CTA
    ============================================ */
+/* Intro and contact details on the left, form card on the right */
 .cta {
+  --cta-space: clamp(72px, 7vw, 104px);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 40px clamp(40px, 6vw, 88px);
-  align-items: start;
-  scroll-margin-top: calc(var(--nav) + 40px - clamp(84px, 8.5vw, 124px));
-  padding: clamp(84px, 8.5vw, 124px) var(--pad);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  grid-template-rows: auto 1fr;
+  gap: 40px 64px;
+  scroll-margin-top: calc(var(--nav) + 40px - var(--cta-space));
+  padding: var(--cta-space) var(--pad);
   background: var(--blue);
   color: #dde4fb;
   overflow: hidden;
 }
 
+/* Placed in the left column's grid area, so it can't reach behind the form */
 .cta-mark {
   position: absolute;
-  bottom: -40px;
-  left: var(--pad);
-  height: clamp(240px, 28vw, 400px);
+  inset: 0;
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+  width: 100%;
+  height: auto;
+  margin: auto;
   color: #fff;
-  opacity: 0.15;
+  opacity: 0.04;
+  pointer-events: none;
 }
 
 .cta-text,
-.cta-contact {
+.contact-form,
+.contact-details {
   position: relative;
   min-width: 0;
+}
+
+.cta .contact-form {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: start;
 }
 
 .cta h2 {
@@ -904,6 +976,26 @@ textarea {
 
 /* Tablet */
 @media (max-width: 1099px) {
+  .cta {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .cta .contact-form {
+    grid-column: auto;
+    grid-row: auto;
+    align-self: auto;
+    padding: 32px;
+  }
+
+  .cta-mark {
+    inset: var(--cta-space) var(--pad) auto auto;
+    grid-column: auto;
+    grid-row: auto;
+    width: 170px;
+    margin: 0;
+  }
+
   .hero-grid {
     gap: 40px;
   }
@@ -977,7 +1069,6 @@ textarea {
 
 /* Small tablet: hamburger menu, fewer columns */
 @media (max-width: 860px) {
-  .cta,
   .own-work {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1002,17 +1093,6 @@ textarea {
 
   .work-link {
     order: 1;
-  }
-
-  .cta {
-    padding-bottom: 200px;
-  }
-
-  .cta-mark {
-    right: var(--pad);
-    bottom: -90px;
-    left: auto;
-    height: 260px;
   }
 
   .nav-toggle {
@@ -1104,17 +1184,16 @@ textarea {
     gap: 30px;
   }
 
-  .contact-form {
+  .cta .contact-form {
     padding: 24px 20px;
+  }
+
+  .cta-mark {
+    width: 120px;
   }
 
   .form-pair {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .form-submit {
-    align-self: stretch;
-    text-align: center;
   }
 
   .own-work-text {

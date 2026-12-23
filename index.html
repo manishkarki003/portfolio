@@ -372,33 +372,33 @@
         <p>I build websites and web applications that help businesses reach more customers and grow. Tell me a bit about what you need and I'll get back to you within a day.</p>
       </div>
 
-      <div class="cta-contact">
-        <form class="contact-form" id="contact-form">
-          <div class="form-pair">
-            <div class="form-row">
-              <label for="name">Name</label>
-              <input type="text" id="name" name="name" autocomplete="name" required>
-            </div>
-
-            <div class="form-row">
-              <label for="email">Email</label>
-              <input type="email" id="email" name="email" autocomplete="email" required>
-            </div>
+      <form class="contact-form" id="contact-form">
+        <div class="form-pair">
+          <div class="form-row">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" autocomplete="name" required>
           </div>
 
           <div class="form-row">
-            <label for="message">Message</label>
-            <textarea id="message" name="project" rows="5" required></textarea>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" required>
           </div>
+        </div>
 
-          <!-- Spam trap: people never see this, bots tick it -->
-          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+        <div class="form-row">
+          <label for="message">Project details</label>
+          <textarea id="message" name="project" rows="5" required></textarea>
+        </div>
 
-          <button type="submit" class="btn btn-primary form-submit">Send message</button>
+        <!-- Spam trap: people never see this, bots tick it -->
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
 
-          <p id="form-message" role="status" aria-live="polite"></p>
-        </form>
+        <button type="submit" class="btn btn-primary form-submit">Send message</button>
 
+        <p id="form-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="contact-details">
         <div class="contact-email">
           <span id="email-address">manish.9846859444<wbr>@gmail.com</span>
           <button type="button" class="btn btn-light copy-email" id="copy-email"><span aria-live="polite">Copy email</span></button>
