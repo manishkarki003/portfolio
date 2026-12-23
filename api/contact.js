@@ -1,18 +1,160 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const LIMITS = { name: 100, email: 254, project: 5000 };
+
+// Same colours as css/styles.css
+const COLORS = {
+  tint: "#eef2fb",
+  line: "#d8dfef",
+  ink: "#101a33",
+  text: "#4b5670",
+  blue: "#1b3fd6",
+};
+
+const FONT = "font-family:Arial,Helvetica,sans-serif;";
 
 /**
- * Escape user-provided content before inserting it into HTML.
- * This prevents submitted form data from being interpreted as HTML.
+ * Escape visitor input before inserting it into HTML.
  */
-function escapeHtml(value = "") {
-  return String(value)
+function escapeHtml(value) {
+  return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+const asText = (value) => (typeof value === "string" ? value.trim() : "");
+
+/**
+ * Clean and check the submitted fields. Returns { error } or the clean values.
+ */
+function readEnquiry(body) {
+  // The name goes in the subject line, so line breaks and other control
+  // characters become spaces
+  const name = asText(body.name).replace(/[\p{Cc}\u2028\u2029]+/gu, " ").trim();
+  const email = asText(body.email);
+  const project = asText(body.project).replace(/\r\n?/g, "\n");
+
+  if (!name || !email || !project) {
+    return { error: "Please fill in your name, email and message." };
+  }
+
+  if (
+    email.length > LIMITS.email ||
+    !/^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]+$/.test(email)
+  ) {
+    return { error: "Please enter a valid email address." };
+  }
+
+  if (name.length > LIMITS.name) {
+    return { error: `Please keep your name under ${LIMITS.name} characters.` };
+  }
+
+  if (project.length > LIMITS.project) {
+    return { error: `Please keep your message under ${LIMITS.project} characters.` };
+  }
+
+  return { name, email, project };
+}
+
+function buildText({ name, email, project }) {
+  return `Manish Karki
+
+New project enquiry
+
+Name: ${name}
+Email: ${email}
+
+Project details:
+${project}
+
+Reply to this email to answer ${name}.
+Sent from the contact form on manishk.com.np
+`;
+}
+
+function buildHtml({ name, email, project }) {
+  const safeName = escapeHtml(name);
+  const safeEmail = escapeHtml(email);
+  const safeProject = escapeHtml(project).replace(/\n/g, "<br>");
+
+  // Encoded, so characters like "?" in an address can't add extra mail headers
+  const mailto = `mailto:${escapeHtml(encodeURIComponent(email).replace("%40", "@"))}`;
+
+  const field = (label, value) => `
+                <tr>
+                  <td style="padding:0 0 4px;${FONT}font-size:14px;line-height:20px;color:${COLORS.text};">${label}</td>
+                </tr>
+                <tr>
+                  <td style="padding:0 0 22px;${FONT}font-size:16px;line-height:24px;font-weight:bold;color:${COLORS.ink};word-break:break-word;">${value}</td>
+                </tr>`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>New project enquiry</title>
+</head>
+<body style="margin:0;padding:0;background-color:${COLORS.tint};">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;">
+    ${safeName} sent you a message from your website.
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLORS.tint}" style="background-color:${COLORS.tint};">
+    <tr>
+      <td align="center" style="padding:32px 12px;">
+        <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid ${COLORS.line};border-radius:18px;overflow:hidden;">
+          <tr>
+            <td height="6" bgcolor="${COLORS.blue}" style="height:6px;background-color:${COLORS.blue};font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+
+          <tr>
+            <td style="padding:22px 28px;border-bottom:1px solid ${COLORS.line};${FONT}font-size:18px;line-height:24px;font-weight:bold;color:${COLORS.ink};">Manish Karki</td>
+          </tr>
+
+          <tr>
+            <td style="padding:28px 28px 32px;">
+              <p style="margin:0 0 6px;${FONT}font-size:14px;line-height:20px;font-weight:bold;color:${COLORS.blue};">Website contact form</p>
+              <h1 style="margin:0 0 26px;${FONT}font-size:28px;line-height:34px;font-weight:bold;color:${COLORS.ink};">New project enquiry</h1>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${field("Name", safeName)}${field(
+                "Email",
+                `<a href="${mailto}" style="color:${COLORS.blue};text-decoration:underline;">${safeEmail}</a>`
+              )}
+                <tr>
+                  <td style="padding:0 0 8px;${FONT}font-size:14px;line-height:20px;color:${COLORS.text};">Project details</td>
+                </tr>
+                <tr>
+                  <td bgcolor="${COLORS.tint}" style="padding:18px 20px;background-color:${COLORS.tint};border-radius:10px;${FONT}font-size:16px;line-height:26px;color:${COLORS.ink};word-break:break-word;">${safeProject}</td>
+                </tr>
+              </table>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;">
+                <tr>
+                  <td align="center" bgcolor="${COLORS.blue}" style="background-color:${COLORS.blue};border-radius:26px;mso-padding-alt:14px 26px;">
+                    <a href="${mailto}" style="display:inline-block;padding:14px 26px;${FONT}font-size:16px;line-height:24px;font-weight:bold;color:#ffffff;text-decoration:none;word-break:break-word;">Reply to ${safeName}</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:18px 28px 22px;border-top:1px solid ${COLORS.line};${FONT}font-size:13px;line-height:20px;color:${COLORS.text};">Sent from the contact form on <a href="https://www.manishk.com.np/" style="color:${COLORS.blue};text-decoration:underline;">manishk.com.np</a></td>
+          </tr>
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
 }
 
 export default async function handler(req, res) {
@@ -25,30 +167,26 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { name, email, project } = req.body || {};
+    const body = req.body || {};
 
-    // Basic validation
-    if (!name || !email || !project) {
-      return res.status(400).json({
-        success: false,
-        error: "Name, email, and project are required.",
+    // Hidden field that only bots fill in. Report success so they don't retry.
+    if (body.botcheck) {
+      return res.status(200).json({
+        success: true,
+        message: "Message sent successfully.",
       });
     }
 
-    // Basic email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const enquiry = readEnquiry(body);
 
-    if (!emailRegex.test(email)) {
+    if (enquiry.error) {
       return res.status(400).json({
         success: false,
-        error: "Please provide a valid email address.",
+        error: enquiry.error,
       });
     }
 
-    // Escape all user-controlled values before putting them into HTML
-    const safeName = escapeHtml(name);
-    const safeEmail = escapeHtml(email);
-    const safeProject = escapeHtml(project).replace(/\n/g, "<br>");
+    const resend = new Resend(process.env.RESEND_API_KEY);
 
     const { data, error } = await resend.emails.send({
       from:
@@ -60,485 +198,10 @@ export default async function handler(req, res) {
           "manish.9846859444@gmail.com",
       ],
 
-      replyTo: email,
-
-      subject: `New portfolio inquiry from ${name}`,
-
-      html: `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>New Portfolio Inquiry</title>
-</head>
-
-<body
-  style="
-    margin:0;
-    padding:0;
-    width:100%;
-    background-color:#0b1120;
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-    color:#e8eaed;
-  "
->
-
-  <!-- Preheader text -->
-  <div
-    style="
-      display:none;
-      max-height:0;
-      overflow:hidden;
-      opacity:0;
-      color:transparent;
-      font-size:1px;
-      line-height:1px;
-    "
-  >
-    New portfolio contact request from ${safeName}
-  </div>
-
-  <!-- Outer wrapper -->
-  <table
-    role="presentation"
-    cellpadding="0"
-    cellspacing="0"
-    border="0"
-    width="100%"
-    style="
-      width:100%;
-      margin:0;
-      padding:0;
-      background-color:#0b1120;
-    "
-  >
-    <tr>
-      <td
-        align="center"
-        style="
-          padding:40px 16px;
-        "
-      >
-
-        <!-- Main container -->
-        <table
-          role="presentation"
-          cellpadding="0"
-          cellspacing="0"
-          border="0"
-          width="100%"
-          style="
-            width:100%;
-            max-width:620px;
-            background-color:#131c2e;
-            border:1px solid #232f47;
-            border-radius:14px;
-            overflow:hidden;
-          "
-        >
-
-          <!-- Accent line -->
-          <tr>
-            <td
-              style="
-                height:4px;
-                background-color:#10b981;
-                font-size:0;
-                line-height:0;
-              "
-            >
-              &nbsp;
-            </td>
-          </tr>
-
-          <!-- Header -->
-          <tr>
-            <td
-              style="
-                padding:34px 36px 28px 36px;
-                border-bottom:1px solid #232f47;
-              "
-            >
-
-              <!-- Small label -->
-              <table
-                role="presentation"
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-              >
-                <tr>
-                  <td
-                    style="
-                      font-family:'Courier New',Courier,monospace;
-                      font-size:11px;
-                      line-height:16px;
-                      font-weight:bold;
-                      letter-spacing:1.5px;
-                      text-transform:uppercase;
-                      color:#10b981;
-                    "
-                  >
-                    PORTFOLIO / CONTACT
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Heading -->
-              <h1
-                style="
-                  margin:14px 0 8px 0;
-                  padding:0;
-                  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-                  font-size:28px;
-                  line-height:36px;
-                  font-weight:700;
-                  letter-spacing:-0.5px;
-                  color:#e8eaed;
-                "
-              >
-                New project inquiry
-              </h1>
-
-              <!-- Intro -->
-              <p
-                style="
-                  margin:0;
-                  padding:0;
-                  font-size:15px;
-                  line-height:24px;
-                  color:#8b96aa;
-                "
-              >
-                Someone has submitted a new message through your portfolio contact form.
-              </p>
-
-            </td>
-          </tr>
-
-          <!-- Contact information -->
-          <tr>
-            <td
-              style="
-                padding:30px 36px 10px 36px;
-              "
-            >
-
-              <!-- Name -->
-              <table
-                role="presentation"
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                width="100%"
-                style="
-                  width:100%;
-                  border-bottom:1px solid #232f47;
-                "
-              >
-                <tr>
-                  <td
-                    width="34%"
-                    valign="top"
-                    style="
-                      padding:0 12px 20px 0;
-                      font-family:'Courier New',Courier,monospace;
-                      font-size:11px;
-                      line-height:18px;
-                      font-weight:bold;
-                      letter-spacing:1px;
-                      text-transform:uppercase;
-                      color:#8b96aa;
-                    "
-                  >
-                    NAME
-                  </td>
-
-                  <td
-                    width="66%"
-                    valign="top"
-                    style="
-                      padding:0 0 20px 0;
-                      font-size:15px;
-                      line-height:22px;
-                      font-weight:600;
-                      color:#e8eaed;
-                      word-break:break-word;
-                    "
-                  >
-                    ${safeName}
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Email -->
-              <table
-                role="presentation"
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                width="100%"
-                style="
-                  width:100%;
-                  border-bottom:1px solid #232f47;
-                "
-              >
-                <tr>
-                  <td
-                    width="34%"
-                    valign="top"
-                    style="
-                      padding:20px 12px 20px 0;
-                      font-family:'Courier New',Courier,monospace;
-                      font-size:11px;
-                      line-height:18px;
-                      font-weight:bold;
-                      letter-spacing:1px;
-                      text-transform:uppercase;
-                      color:#8b96aa;
-                    "
-                  >
-                    EMAIL
-                  </td>
-
-                  <td
-                    width="66%"
-                    valign="top"
-                    style="
-                      padding:20px 0;
-                      font-size:15px;
-                      line-height:22px;
-                      color:#10b981;
-                      word-break:break-word;
-                    "
-                  >
-                    
-                      <a href="mailto:${safeEmail}"
-                      style="
-                        color:#10b981;
-                        text-decoration:none;
-                      "
-                    >
-                      ${safeEmail}
-                    </a>
-                  </td>
-                </tr>
-              </table>
-
-            </td>
-          </tr>
-
-          <!-- Project message -->
-          <tr>
-            <td
-              style="
-                padding:20px 36px 34px 36px;
-              "
-            >
-
-              <div
-                style="
-                  margin:0 0 12px 0;
-                  font-family:'Courier New',Courier,monospace;
-                  font-size:11px;
-                  line-height:18px;
-                  font-weight:bold;
-                  letter-spacing:1px;
-                  text-transform:uppercase;
-                  color:#8b96aa;
-                "
-              >
-                PROJECT DETAILS
-              </div>
-
-              <!-- Message card -->
-              <table
-                role="presentation"
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                width="100%"
-                style="
-                  width:100%;
-                  background-color:#0b1120;
-                  border:1px solid #232f47;
-                  border-radius:10px;
-                "
-              >
-                <tr>
-                  <td
-                    style="
-                      padding:22px;
-                      font-size:15px;
-                      line-height:26px;
-                      color:#e8eaed;
-                      word-break:break-word;
-                    "
-                  >
-                    ${safeProject}
-                  </td>
-                </tr>
-              </table>
-
-            </td>
-          </tr>
-
-          <!-- CTA / Reply section -->
-          <tr>
-            <td
-              style="
-                padding:26px 36px;
-                background-color:#10192a;
-                border-top:1px solid #232f47;
-              "
-            >
-
-              <table
-                role="presentation"
-                cellpadding="0"
-                cellspacing="0"
-                border="0"
-                width="100%"
-              >
-                <tr>
-
-                  <td
-                    valign="middle"
-                    style="
-                      padding-right:16px;
-                    "
-                  >
-                    <div
-                      style="
-                        font-size:14px;
-                        line-height:21px;
-                        font-weight:600;
-                        color:#e8eaed;
-                      "
-                    >
-                      Ready to respond?
-                    </div>
-
-                    <div
-                      style="
-                        margin-top:4px;
-                        font-size:12px;
-                        line-height:19px;
-                        color:#8b96aa;
-                      "
-                    >
-                      Reply directly to this email to contact ${safeName}.
-                    </div>
-                  </td>
-
-                  <td
-                    width="120"
-                    valign="middle"
-                    align="right"
-                  >
-                    <a
-                      href="mailto:${safeEmail}"
-                      style="
-                        display:inline-block;
-                        padding:11px 18px;
-                        background-color:#10b981;
-                        border:1px solid #10b981;
-                        border-radius:7px;
-                        color:#07140f;
-                        font-size:13px;
-                        line-height:18px;
-                        font-weight:700;
-                        text-decoration:none;
-                        white-space:nowrap;
-                      "
-                    >
-                      Reply
-                    </a>
-                  </td>
-
-                </tr>
-              </table>
-
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td
-              align="center"
-              style="
-                padding:22px 36px 26px 36px;
-                border-top:1px solid #232f47;
-              "
-            >
-
-              <p
-                style="
-                  margin:0;
-                  padding:0;
-                  font-family:'Courier New',Courier,monospace;
-                  font-size:10px;
-                  line-height:16px;
-                  letter-spacing:0.8px;
-                  color:#59657a;
-                "
-              >
-                AUTOMATED NOTIFICATION
-              </p>
-
-              <p
-                style="
-                  margin:7px 0 0 0;
-                  padding:0;
-                  font-size:11px;
-                  line-height:17px;
-                  color:#59657a;
-                "
-              >
-                Sent from your portfolio contact form
-              </p>
-
-            </td>
-          </tr>
-
-        </table>
-
-        <!-- Bottom spacing / branding -->
-        <table
-          role="presentation"
-          cellpadding="0"
-          cellspacing="0"
-          border="0"
-          width="100%"
-          style="
-            width:100%;
-            max-width:620px;
-          "
-        >
-          <tr>
-            <td
-              align="center"
-              style="
-                padding:18px 20px 0 20px;
-                font-size:11px;
-                line-height:17px;
-                color:#4f5b70;
-              "
-            >
-              Portfolio contact notification
-            </td>
-          </tr>
-        </table>
-
-      </td>
-    </tr>
-  </table>
-
-</body>
-</html>
-      `,
+      replyTo: enquiry.email,
+      subject: `New project enquiry from ${enquiry.name}`,
+      html: buildHtml(enquiry),
+      text: buildText(enquiry),
     });
 
     if (error) {

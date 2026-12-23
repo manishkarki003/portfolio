@@ -679,24 +679,7 @@ textarea {
 /* ============================================
    Contact
    ============================================ */
-/* Intro and direct links on the left, form card on the right */
-.contact {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  grid-template-rows: auto 1fr;
-  gap: 40px clamp(40px, 6vw, 88px);
-}
-
-.contact-head p {
-  max-width: 400px;
-  margin-top: 14px;
-  font-size: 1.19rem;
-}
-
 .contact-form {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: start;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -755,15 +738,23 @@ textarea {
   margin-top: -22px;
 }
 
-.contact-alt {
-  grid-column: 1;
-  align-self: start;
+.contact-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 28px 0 24px;
+  color: #fff;
+  font-weight: 600;
 }
 
-.contact-alt > p {
-  margin-bottom: 14px;
-  color: var(--ink);
-  font-weight: 600;
+/* Fixed width, so the button doesn't shrink when it says "Copied" */
+.copy-email {
+  min-width: 130px;
+  padding: 10px 20px;
+  font-size: 1rem;
+  text-align: center;
 }
 
 .contact-link {
@@ -771,11 +762,11 @@ textarea {
   align-items: center;
   gap: 14px;
   padding: 14px 0;
-  border-top: 1px solid #cfd8ec;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .contact-link:last-child {
-  border-bottom: 1px solid #cfd8ec;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .contact-link-text {
@@ -788,13 +779,13 @@ textarea {
 }
 
 .contact-link-text strong {
-  color: var(--ink);
+  color: #fff;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .contact-link:hover strong {
-  color: var(--blue);
+  text-decoration: underline;
 }
 
 .contact-icon {
@@ -817,6 +808,11 @@ textarea {
    ============================================ */
 .cta {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 40px clamp(40px, 6vw, 88px);
+  align-items: start;
+  scroll-margin-top: calc(var(--nav) + 40px - clamp(84px, 8.5vw, 124px));
   padding: clamp(84px, 8.5vw, 124px) var(--pad);
   background: var(--blue);
   color: #dde4fb;
@@ -825,16 +821,17 @@ textarea {
 
 .cta-mark {
   position: absolute;
-  top: 48px;
-  right: var(--pad);
-  height: clamp(320px, 33vw, 500px);
+  bottom: -40px;
+  left: var(--pad);
+  height: clamp(240px, 28vw, 400px);
   color: #fff;
   opacity: 0.15;
 }
 
-.cta-text {
+.cta-text,
+.cta-contact {
   position: relative;
-  max-width: 720px;
+  min-width: 0;
 }
 
 .cta h2 {
@@ -843,13 +840,13 @@ textarea {
   font-size: clamp(2.6rem, 4.6vw, 4.2rem);
 }
 
-.cta p {
+.cta-text p {
   max-width: 480px;
-  margin-bottom: 32px;
   font-size: 1.19rem;
 }
 
-.cta .btn:focus-visible,
+.cta .btn-light:focus-visible,
+.contact-link:focus-visible,
 .own-work .btn:focus-visible {
   outline-color: #fff;
 }
@@ -893,13 +890,8 @@ textarea {
    Responsive
    ============================================ */
 
-/* Small desktop and tablet: keep the screenshot and MK mark reaching the edges */
+/* Small desktop and tablet: keep the screenshot reaching the edges */
 @media (max-width: 1199px) {
-  .cta-mark {
-    top: auto;
-    bottom: -40px;
-  }
-
   .own-work-media {
     align-self: stretch;
   }
@@ -985,24 +977,9 @@ textarea {
 
 /* Small tablet: hamburger menu, fewer columns */
 @media (max-width: 860px) {
-  .contact,
+  .cta,
   .own-work {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .contact {
-    gap: 32px;
-  }
-
-  .contact-head p {
-    max-width: none;
-  }
-
-  .contact-form,
-  .contact-alt {
-    grid-column: 1;
-    grid-row: auto;
-    align-self: auto;
   }
 
   .own-work-text {
@@ -1032,7 +1009,9 @@ textarea {
   }
 
   .cta-mark {
+    right: var(--pad);
     bottom: -90px;
+    left: auto;
     height: 260px;
   }
 

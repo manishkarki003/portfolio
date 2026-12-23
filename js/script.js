@@ -37,27 +37,37 @@ if (header && navToggle && navMenu) {
 }
 
 // ==========================================
-// Contact Form (Resend)
+// Contact Form (Resend, sent by api/contact.js)
 // ==========================================
 const contactForm = document.getElementById("contact-form");
 
 if (contactForm) {
-  const submitButton = contactForm.querySelector("button");
+  const submitButton = contactForm.querySelector(".form-submit");
   const formMessage = document.getElementById("form-message");
+
+  const showMessage = (text, color) => {
+    formMessage.style.color = color;
+    formMessage.textContent = text;
+  };
 
   contactForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
+    // "required" accepts a field with only spaces, so trim and check again
+    ["name", "email", "project"].forEach((field) => {
+      const input = contactForm.elements[field];
+      input.value = input.value.trim();
+    });
+    if (!contactForm.reportValidity()) return;
+
+    const data = Object.fromEntries(new FormData(contactForm));
+
     submitButton.disabled = true;
     submitButton.textContent = "Sending...";
-    formMessage.textContent = "";
-    formMessage.style.color = "";
+    showMessage("", "");
 
-    const data = {
-      name: document.getElementById("name").value.trim(),
-      email: document.getElementById("email").value.trim(),
-      project: document.getElementById("project").value.trim(),
-    };
+    let errorText =
+      "Sorry, your message couldn't be sent. Please try again, or email me at the address below.";
 
     try {
       const response = await fetch("/api/contact", {
@@ -70,27 +80,24 @@ if (contactForm) {
 
       const result = await response.json();
 
-      if (response.ok) {
-        formMessage.style.color = "#15703a";
-        formMessage.textContent =
-          "✅ Thank you! Your message has been sent successfully. I'll get back to you soon.";
-
-        contactForm.reset();
-      } else {
-        formMessage.style.color = "#b42318";
-        formMessage.textContent =
-          result.error || "❌ Failed to send your message.";
+      if (!response.ok || !result.success) {
+        // 400 means a field needs fixing, so say which one
+        if (response.status === 400 && result.error) errorText = result.error;
+        throw new Error(result.error || "The message was not sent");
       }
-    } catch (error) {
-      console.error(error);
 
-      formMessage.style.color = "#b42318";
-      formMessage.textContent =
-        "❌ Something went wrong. Please try again later.";
+      contactForm.reset();
+      showMessage(
+        "Thank you! Your message has been sent. I'll get back to you soon.",
+        "#15703a"
+      );
+    } catch (error) {
+      console.error("Contact form:", error);
+      showMessage(errorText, "#b42318");
     }
 
     submitButton.disabled = false;
-    submitButton.textContent = "Send project details";
+    submitButton.textContent = "Send message";
 
     // Disabling the button drops keyboard focus, so put it back
     if (document.activeElement === document.body) {
@@ -99,6 +106,33 @@ if (contactForm) {
 
     // Make sure the result is visible even if the button was at the screen edge
     formMessage.scrollIntoView({ block: "nearest" });
+  });
+}
+
+// ==========================================
+// Copy Email
+// ==========================================
+const copyButton = document.getElementById("copy-email");
+
+if (copyButton) {
+  const label = copyButton.querySelector("span");
+  const address = document.getElementById("email-address");
+  let resetTimer;
+
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(address.textContent);
+      label.textContent = "Copied";
+    } catch {
+      // Clipboard blocked: select the address so it can be copied by hand
+      window.getSelection().selectAllChildren(address);
+      label.textContent = "Selected";
+    }
+
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      label.textContent = "Copy email";
+    }, 2000);
   });
 }
 
