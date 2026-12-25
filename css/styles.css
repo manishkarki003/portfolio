@@ -1244,6 +1244,40 @@ textarea {
   }
 }
 
+/* Very small phones: keep long skill names inside their cards */
+@media (max-width: 400px) {
+  .skill-card {
+    gap: 10px;
+    padding: 12px 10px;
+  }
+
+  .skill-card img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .skill-card h3 {
+    font-size: 1rem;
+  }
+}
+
+/* Smallest phones */
+@media (max-width: 340px) {
+  .skill-card {
+    gap: 6px;
+    padding: 12px 8px;
+  }
+
+  .skill-card img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .skill-card h3 {
+    font-size: 0.85rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
