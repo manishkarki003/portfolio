@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RideNest case study | Manish Karki</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="description"
+    content="How I built RideNest, a vehicle rental marketplace for Nepal, with Django and PostgreSQL, including a booking system that prevents double-bookings.">
+  <link rel="canonical" href="https://www.manishk.com.np/work/ridenest">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="RideNest case study | Manish Karki">
+  <meta property="og:description"
+    content="How I built RideNest, a vehicle rental marketplace for Nepal, with Django and PostgreSQL, including a booking system that prevents double-bookings.">
+  <meta property="og:url" content="https://www.manishk.com.np/work/ridenest">
+  <meta property="og:image" content="https://www.manishk.com.np/assets/images/projects/ridenest/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RideNest homepage with the headline Find your ride in Nepal">
+  <meta property="og:locale" content="en_US">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RideNest case study | Manish Karki">
+  <meta name="twitter:description"
+    content="How I built RideNest, a vehicle rental marketplace for Nepal, with Django and PostgreSQL, including a booking system that prevents double-bookings.">
+  <meta name="twitter:image" content="https://www.manishk.com.np/assets/images/projects/ridenest/preview.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500..600&family=Instrument+Sans:wght@400..700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script defer src="/js/script.js"></script>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <a href="/" class="logo" aria-label="Manish Karki, home">
+      <svg class="logo-mark" viewBox="0 0 96.9 100" width="21" height="22" aria-hidden="true"><path fill="currentColor" d="M68 31.9L68 0L53.38 0L34 45.23L14.62 0L0 0L0 100L14 100L14 34.1L34 80.77L54 34.1L54 100L68 100L68 68.1L81.67 100L96.9 100L75.47 50L96.9 0L81.67 0Z"/></svg>
+      <span class="logo-text">Manish Karki</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="navMenu">
+      <a href="/#work">Work</a>
+      <a href="/#services">Services</a>
+      <a href="/#skills">Skills</a>
+      <a href="/#process">Process</a>
+      <a href="/#about">About</a>
+      <a href="/#contact" class="nav-cta">Start a project</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero case-hero">
+      <p class="project-label">Independent product</p>
+      <h1>RideNest: a vehicle rental marketplace for Nepal</h1>
+      <p class="case-intro">I designed and built it myself.</p>
+      <p class="case-stack">Django, PostgreSQL, Supabase, Bootstrap, deployed on Vercel</p>
+      <img class="case-shot" src="/assets/images/projects/ridenest/home.webp" alt="RideNest homepage showing the vehicle search and the headline Find your ride in Nepal" width="1600" height="727" fetchpriority="high">
+    </section>
+
+    <article class="section case-body">
+      <section class="split">
+        <h2>The problem</h2>
+        <div class="about-body">
+          <p>Renting a vehicle from its owner raises two questions. Is it free on my dates? Can I trust the person on
+            the other side? RideNest handles the dates with a booking system that prevents clashes, and supports trust
+            with owner approval and identity document review.</p>
+        </div>
+        <img class="case-shot" src="/assets/images/projects/ridenest/owner-request.webp" alt="The owner's controls for a pending booking request, with Confirm, Reject and Cancel booking buttons" width="1600" height="727" loading="lazy" decoding="async">
+      </section>
+
+      <section class="split">
+        <h2>Preventing double-bookings</h2>
+        <div class="about-body">
+          <p>Checking for overlapping dates is simple until two people book the same vehicle at the same moment. Both
+            checks can pass before either booking is saved. RideNest runs the check inside a database transaction with
+            a row lock (<code>select_for_update</code>), so the second request waits and then sees the first
+            booking.</p>
+          <p>A booking blocks only its own dates, so the vehicle stays open for the rest.</p>
+          <p>I tested this on PostgreSQL with two requests arriving at the same time. With the lock, only one booking
+            was saved. With the lock removed, both were.</p>
+        </div>
+        <img class="case-shot" src="/assets/images/projects/ridenest/unavailable-dates.webp" alt="A demo vehicle page listing two unavailable date ranges beside the price, deposit and pickup location" width="1600" height="727" loading="lazy" decoding="async">
+      </section>
+
+      <section class="split">
+        <h2>Reviewing identity documents</h2>
+        <div class="about-body">
+          <p>Users can upload identity documents for an admin to review. The files sit in their own private storage
+            bucket, and no public page links to them. Admins open them through signed links that expire after five
+            minutes.</p>
+        </div>
+      </section>
+
+      <section class="split">
+        <h2>Emails that match the booking</h2>
+        <div class="about-body">
+          <p>Confirmation emails are sent only after the booking is committed to the database. If a booking fails and
+            rolls back, nobody receives a false confirmation.</p>
+        </div>
+      </section>
+
+      <section class="split">
+        <h2>Finding the right vehicle</h2>
+        <div class="about-body">
+          <p>Renters can combine ten search filters, including keyword, vehicle type, price, seats and fuel.</p>
+        </div>
+        <img class="case-shot" src="/assets/images/projects/ridenest/marketplace.webp" alt="The RideNest marketplace with filters for type, fuel, transmission, brand, seats, price and year beside two demo vehicles" width="1600" height="727" loading="lazy" decoding="async">
+      </section>
+
+      <section class="split">
+        <h2>What isn't built yet</h2>
+        <div class="about-body">
+          <p>RideNest doesn't take online payments yet. Bookings and owner approval work today, and a payment gateway is
+            a future step.</p>
+        </div>
+      </section>
+
+      <section class="split">
+        <h2>What I learned</h2>
+        <div class="about-body">
+          <p>The hardest part was making bookings reliable, not just checking availability. The database had to handle
+            simultaneous requests correctly, while booking statuses and confirmation emails stayed in step.</p>
+          <p>If I built RideNest again, I'd map the full booking lifecycle before writing code. I'd also test the
+            difficult cases much earlier, especially concurrent bookings, cancellations and requests that never get an
+            answer.</p>
+        </div>
+      </section>
+
+      <div class="hero-buttons case-buttons">
+        <a href="https://ride-nest-phi.vercel.app/" class="btn btn-ghost" target="_blank" rel="noopener noreferrer"
+          aria-label="View live site: RideNest (opens in a new tab)">View live site</a>
+        <a href="/#contact" class="btn btn-primary">Start a project</a>
+      </div>
+    </article>
+  </main>
+
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+
+</body>
+
+</html>
