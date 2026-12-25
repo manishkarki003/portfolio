@@ -367,11 +367,8 @@ textarea {
 }
 
 .section-head {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 16px 64px;
-  align-items: end;
   margin-bottom: 48px;
+  text-align: center;
 }
 
 /* ============================================
@@ -1002,14 +999,6 @@ textarea {
 
   .hero-mark {
     width: 240px;
-  }
-
-  .section-head {
-    grid-template-columns: 1fr;
-  }
-
-  .section-head p {
-    max-width: 620px;
   }
 
   .split {
