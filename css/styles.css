@@ -748,6 +748,14 @@ textarea {
   resize: vertical;
 }
 
+/* Lighter than typed text, but still 4.8:1 on white */
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
+  color: #66718c;
+  font: inherit;
+  opacity: 1;
+}
+
 .form-row input:focus,
 .form-row textarea:focus {
   border-color: var(--blue);
