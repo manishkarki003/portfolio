@@ -569,6 +569,46 @@ textarea {
   border-radius: 12px 0 0;
 }
 
+/* Pokhara Ride */
+.side-project {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 56px;
+  align-items: center;
+  margin-top: clamp(56px, 6vw, 88px);
+}
+
+.side-project-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.side-project .project-label {
+  margin-bottom: 8px;
+}
+
+.side-project h2 {
+  margin-bottom: 12px;
+  font-size: clamp(1.7rem, 2.3vw, 2.1rem);
+}
+
+.side-project-tools {
+  margin: 12px 0 24px;
+  color: #5f6a83;
+  font-size: 0.97rem;
+}
+
+@media (max-width: 860px) {
+  .side-project {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
 /* ============================================
    Services
    ============================================ */
